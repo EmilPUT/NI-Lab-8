@@ -1,3 +1,5 @@
+import pytest
+
 from src.models import Apartment, ApartmentEvent
 from src.manager import Manager
 from src.models import Parameters
@@ -36,11 +38,15 @@ def test_apartment_events():
     manager = Manager(parameters)
     manager.load_additional_data()
     assert len(manager.apartments) > 0
-    
+
     for event in manager.apartment_events:
         event: ApartmentEvent
         assert event.apartment in manager.apartments.keys()
-    
+
     events = manager.generate_apartment_events_report('apart-polanka')
+    assert len(events) == 3
     for event in events:
         assert event.apartment == 'apart-polanka'
+
+    with pytest.raises(ValueError):
+        manager.generate_apartment_events_report('invalid-key')
